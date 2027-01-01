@@ -281,7 +281,11 @@ class HiCacheFastFile(HiCacheFile):
         ):
             return False
         probe = torch.arange(host_pool.page_size, dtype=torch.int64)
-        return host_pool.get_page_buffer_meta(probe) is not None
+        try:
+            return host_pool.get_page_buffer_meta(probe) is not None
+        except NotImplementedError:
+            # Mamba slots with side states require whole-page serialization.
+            return False
 
     # ----- buffers and vectored I/O ------------------------------------------
 
